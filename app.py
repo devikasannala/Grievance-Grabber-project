@@ -1,11 +1,4 @@
-#############################
-# GRIEVANCE GRABBER - SINGLE FILE PYTHON PROJECT (INLINE T1)
-# FULL WORKING APPLICATION - CLEAN + ERROR FREE
-#############################
-
-# -------------------------
 # IMPORTS
-# -------------------------
 import os
 import sqlite3
 import json
@@ -25,9 +18,7 @@ from flask import (
     url_for, render_template_string, make_response
 )
 
-###############################################################
-# CONFIGURATION
-###############################################################
+# CONFIGURATIO
 
 DATABASE_FILE = "grievance.db"
 
@@ -44,9 +35,7 @@ JWT_ALGO = "HS256"
 
 APP_TITLE = "Grievance Grabber"
 
-###############################################################
 # LOGGING
-###############################################################
 
 logging.basicConfig(
     filename="app.log",
@@ -55,9 +44,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-###############################################################
 # UTILITY HELPERS
-###############################################################
 
 def now():
     return datetime.datetime.utcnow()
@@ -70,9 +57,7 @@ def json_response(msg=None, status=200, **extra):
     d.update(extra)
     return jsonify(d), status
 
-###############################################################
 # PASSWORD HASHING (PBKDF2 - H2)
-###############################################################
 
 def hash_password(password: str):
     """Returns (salt_hex, hash_hex)"""
@@ -96,9 +81,7 @@ def verify_password(password: str, salt_hex: str, pwd_hash_hex: str):
     )
     return binascii.hexlify(pwd_hash).decode() == pwd_hash_hex
 
-###############################################################
 # JWT IMPLEMENTATION
-###############################################################
 
 def b64url_encode(data: bytes) -> str:
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
@@ -158,9 +141,7 @@ def verify_jwt(token: str):
 
     return payload
 
-###############################################################
 # AUTH DECORATOR
-###############################################################
 
 def require_auth(role=None):
     def wrapper(func):
@@ -183,28 +164,18 @@ def require_auth(role=None):
         return inner
     return wrapper
 
-###############################################################
 # FLASK APP INITIALIZATION
-###############################################################
 
 app = Flask(__name__)
 app.secret_key = "session_secret_key_change_me"
 
-###############################################################
-# CHUNK 2 — DATABASE LAYER (SQLite)
-###############################################################
-
-# -------------------------
+# DATABASE LAYER (SQLite)
 # DB CONNECTION
-# -------------------------
 def get_db():
     conn = sqlite3.connect(DATABASE_FILE)
     conn.row_factory = sqlite3.Row
     return conn
-
-# -------------------------
 # DB QUERY HELPERS (return dicts)
-# -------------------------
 def db_query_one(query, params=()):
     conn = get_db()
     cur = conn.cursor()
@@ -237,10 +208,7 @@ def db_insert(query, params=()):
     conn.close()
     return lid
 
-###############################################################
 # TABLE CREATION
-###############################################################
-
 def init_db():
     conn = get_db()
     cur = conn.cursor()
@@ -285,10 +253,7 @@ def init_db():
     conn.close()
     print("Database initialized.")
 
-###############################################################
 # USER MODEL FUNCTIONS
-###############################################################
-
 def create_user(name, email, password):
     salt, pwd_hash = hash_password(password)
     try:
@@ -324,10 +289,7 @@ def update_user_password(uid, new_password):
         (salt, pwd_hash, uid)
     )
 
-###############################################################
 # COMPLAINT MODEL FUNCTIONS
-###############################################################
-
 def add_complaint(user_id, company, product, complaint):
     date = now().strftime("%Y-%m-%d")
     return db_insert(
@@ -357,10 +319,7 @@ def delete_complaint(cid, uid=None, is_admin=False):
     else:
         db_execute("DELETE FROM complaints WHERE id=? AND user_id=?", (cid, uid))
 
-###############################################################
 # BOOKMARK MODEL FUNCTIONS
-###############################################################
-
 def add_bookmark(uid, cid):
     return db_insert(
         "INSERT INTO bookmarks (user_id, complaint_id) VALUES (?, ?)",
@@ -382,13 +341,8 @@ def delete_bookmark(bid, uid):
         (bid, uid)
     )
 
-###############################################################
-# CHUNK 3 — AUTH ROUTES (REGISTER, LOGIN, LOGOUT)
-###############################################################
-
-#############################
+#AUTH ROUTES (REGISTER, LOGIN, LOGOUT)
 # REGISTER
-#############################
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
@@ -410,10 +364,7 @@ def register():
 
     return render_page(TPL_REGISTER, title="Register")
 
-
-#############################
 # LOGIN
-#############################
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
@@ -444,10 +395,7 @@ def login():
 
     return render_page(TPL_LOGIN, title="Login")
 
-
-#############################
 # LOGOUT
-#############################
 @app.route("/logout")
 def logout():
     resp = make_response(redirect(url_for("login")))
@@ -455,10 +403,7 @@ def logout():
     resp.delete_cookie("refresh_token")
     return resp
 
-
-###############################################################
 # TOKEN REFRESH
-###############################################################
 @app.route("/refresh_token")
 def refresh_token():
     token = request.cookies.get("refresh_token")
@@ -477,10 +422,7 @@ def refresh_token():
     resp.set_cookie("access_token", new_access, httponly=True)
     return resp
 
-
-###############################################################
 # PROFILE + PROFILE UPDATE
-###############################################################
 @app.route("/profile")
 @require_auth()
 def profile():
@@ -508,13 +450,9 @@ def profile_password():
         update_user_password(uid, pwd)
     return redirect(url_for("profile"))
 
-###############################################################
-# CHUNK 4 — DASHBOARD + COMPLAINTS MODULE
-###############################################################
 
-#############################
+# DASHBOARD + COMPLAINTS MODULE
 # DASHBOARD
-#############################
 @app.route("/dashboard")
 @require_auth()
 def dashboard():
@@ -522,10 +460,7 @@ def dashboard():
     rows = list_complaints_by_user(uid)
     return render_page(TPL_DASHBOARD, title="Dashboard", complaints=rows)
 
-
-#############################
 # ADD COMPLAINT
-#############################
 @app.route("/complaints/add", methods=["GET", "POST"])
 @require_auth()
 def complaints_add():
@@ -546,10 +481,7 @@ def complaints_add():
 
     return render_page(TPL_COMPLAINT_ADD, title="Add Complaint")
 
-
-#############################
 # VIEW SINGLE COMPLAINT
-#############################
 @app.route("/complaints/<cid>")
 @require_auth()
 def complaint_detail(cid):
@@ -571,10 +503,7 @@ def complaint_detail(cid):
 
     return render_page(TPL_COMPLAINT_DETAIL, title="Complaint Detail", c=row)
 
-
-#############################
 # DELETE COMPLAINT
-#############################
 @app.route("/complaints/delete/<cid>")
 @require_auth()
 def complaint_delete(cid):
@@ -588,13 +517,8 @@ def complaint_delete(cid):
     delete_complaint(cid, uid, is_admin)
     return redirect(url_for("dashboard"))
 
-###############################################################
-# CHUNK 5 — BOOKMARKS MODULE
-###############################################################
-
-#############################
+#  BOOKMARKS MODULE
 # ADD BOOKMARK
-#############################
 @app.route("/bookmarks/add/<cid>")
 @require_auth()
 def bookmarks_add(cid):
@@ -619,10 +543,7 @@ def bookmarks_add(cid):
     add_bookmark(user_id, cid)
     return redirect(url_for("bookmarks_list"))
 
-
-#############################
 # LIST BOOKMARKS
-#############################
 @app.route("/bookmarks")
 @require_auth()
 def bookmarks_list():
@@ -630,10 +551,7 @@ def bookmarks_list():
     rows = list_bookmarks(uid)
     return render_page(TPL_BOOKMARKS, title="My Bookmarks", bookmarks=rows)
 
-
-#############################
 # DELETE BOOKMARK
-#############################
 @app.route("/bookmarks/delete/<bid>")
 @require_auth()
 def bookmarks_delete(bid):
@@ -641,9 +559,7 @@ def bookmarks_delete(bid):
     delete_bookmark(bid, uid)
     return redirect(url_for("bookmarks_list"))
 
-###############################################################
-# CHUNK 5 — EXTERNAL API FETCH MODULE
-###############################################################
+# EXTERNAL API FETCH MODULE
 
 # API used:
 # https://jsonplaceholder.typicode.com/comments
@@ -678,14 +594,8 @@ def external_fetch():
         data=data,
         q=q
     )
-
-###############################################################
-# CHUNK 6 — ADMIN MODULE
-###############################################################
-
-#############################
+#ADMIN MODULE
 # ADMIN DASHBOARD
-#############################
 @app.route("/admin")
 @require_auth(role="admin")
 def admin_dashboard():
@@ -697,24 +607,14 @@ def admin_dashboard():
         users=users,
         complaints=complaints
     )
-
-
-#############################
 # ADMIN DELETE ANY COMPLAINT
-#############################
 @app.route("/admin/complaints/delete/<cid>")
 @require_auth(role="admin")
 def admin_complaint_delete(cid):
     delete_complaint(cid, is_admin=True)
     return redirect(url_for("admin_dashboard"))
-
-###############################################################
-# CHUNK 6.5 — INLINE HTML TEMPLATES (T1)
-###############################################################
-
-# ------------------------
+# INLINE HTML TEMPLATES
 # BASE TEMPLATE
-# ------------------------
 TPL_BASE = """
 <!DOCTYPE html>
 <html>
@@ -754,9 +654,7 @@ button { padding:8px 18px; background:#333; color:white; border:none; cursor:poi
 </html>
 """
 
-# ------------------------
 # LOGIN
-# ------------------------
 TPL_LOGIN = """
 {% block body %}
 <div class="card">
@@ -771,10 +669,7 @@ TPL_LOGIN = """
 </div>
 {% endblock %}
 """
-
-# ------------------------
 # REGISTER
-# ------------------------
 TPL_REGISTER = """
 {% block body %}
 <div class="card">
@@ -790,10 +685,7 @@ TPL_REGISTER = """
 </div>
 {% endblock %}
 """
-
-# ------------------------
 # DASHBOARD
-# ------------------------
 TPL_DASHBOARD = """
 {% block body %}
 <h2>Your Complaints</h2>
@@ -813,10 +705,7 @@ TPL_DASHBOARD = """
 {% endif %}
 {% endblock %}
 """
-
-# ------------------------
 # ADD COMPLAINT
-# ------------------------
 TPL_COMPLAINT_ADD = """
 {% block body %}
 <div class="card">
@@ -831,10 +720,7 @@ TPL_COMPLAINT_ADD = """
 </div>
 {% endblock %}
 """
-
-# ------------------------
 # COMPLAINT DETAIL
-# ------------------------
 TPL_COMPLAINT_DETAIL = """
 {% block body %}
 <div class="card">
@@ -845,10 +731,7 @@ TPL_COMPLAINT_DETAIL = """
 </div>
 {% endblock %}
 """
-
-# ------------------------
 # BOOKMARKS
-# ------------------------
 TPL_BOOKMARKS = """
 {% block body %}
 <h2>My Bookmarks</h2>
@@ -866,10 +749,7 @@ TPL_BOOKMARKS = """
 {% endif %}
 {% endblock %}
 """
-
-# ------------------------
 # EXTERNAL API PAGE
-# ------------------------
 TPL_EXTERNAL = """
 {% block body %}
 <h2>External Complaints (Dummy API)</h2>
@@ -889,10 +769,7 @@ TPL_EXTERNAL = """
 
 {% endblock %}
 """
-
-# ------------------------
 # PROFILE PAGE
-# ------------------------
 TPL_PROFILE = """
 {% block body %}
 <div class="card">
@@ -911,10 +788,7 @@ TPL_PROFILE = """
 </div>
 {% endblock %}
 """
-
-# ------------------------
-# ADMIN DASHBOARD
-# ------------------------
+# ADMIN DASHBOAR
 TPL_ADMIN = """
 {% block body %}
 <h2>Admin Dashboard</h2>
@@ -948,10 +822,7 @@ TPL_ADMIN = """
 {% endif %}
 {% endblock %}
 """
-
-# =============================
 # INLINE TEMPLATE RENDER WRAPPER
-# =============================
 def render_page(body_tpl, **context):
     """
     Renders a body template (body_tpl) into HTML, then injects it into TPL_BASE
@@ -963,15 +834,9 @@ def render_page(body_tpl, **context):
     # Then inject it into the base layout
     return render_template_string(TPL_BASE, content=body_html, **context)
 
-###############################################################
-# CHUNK 7 — BEFORE REQUEST, ERROR HANDLERS, APP START
-###############################################################
-
+# BEFORE REQUEST, ERROR HANDLERS, APP START
 from flask import g
-
-###############################################################
 # BEFORE REQUEST — LOAD USER FOR TEMPLATES
-###############################################################
 @app.before_request
 def load_user():
     token = request.cookies.get("access_token")
@@ -988,11 +853,7 @@ def load_user():
         }
     else:
         request.user = None
-
-
-###############################################################
 # ERROR HANDLERS
-###############################################################
 @app.errorhandler(404)
 def error_404(e):
     return render_page(
@@ -1011,18 +872,11 @@ def error_500(e):
         content="An internal server error occurred."
     ), 500
 
-
-###############################################################
 # ROOT REDIRECT
-###############################################################
 @app.route("/")
 def index():
     return redirect(url_for("login"))
-
-
-###############################################################
 # MAIN ENTRY POINT
-###############################################################
 if __name__ == "__main__":
     print("Initializing database...")
     init_db()

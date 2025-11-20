@@ -172,3 +172,25 @@
 2025-11-20 12:41:59,549 - INFO - 127.0.0.1 - - [20/Nov/2025 12:41:59] "[35m[1mGET /favicon.ico HTTP/1.1[0m" 500 -
 2025-11-20 12:42:02,364 - INFO - 127.0.0.1 - - [20/Nov/2025 12:42:02] "GET /dashboard HTTP/1.1" 200 -
 2025-11-20 12:42:02,433 - INFO - 127.0.0.1 - - [20/Nov/2025 12:42:02] "[35m[1mGET /favicon.ico HTTP/1.1[0m" 500 -
+2025-11-20 13:33:13,718 - INFO -  * Detected change in 'C:\\grievance gabber\\app.py', reloading
+2025-11-20 13:33:13,938 - INFO -  * Restarting with stat
+2025-11-20 13:33:14,691 - WARNING -  * Debugger is active!
+2025-11-20 13:33:14,698 - INFO -  * Debugger PIN: 977-082-692
+2025-11-20 13:33:28,725 - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2025-11-20 13:33:28,726 - INFO - [33mPress CTRL+C to quit[0m
+2025-11-20 13:33:28,729 - INFO -  * Restarting with stat
+2025-11-20 13:33:30,158 - WARNING -  * Debugger is active!
+2025-11-20 13:33:30,167 - INFO -  * Debugger PIN: 977-082-692
+2025-11-20 13:33:40,909 - INFO - 127.0.0.1 - - [20/Nov/2025 13:33:40] "[32mGET / HTTP/1.1[0m" 302 -
+2025-11-20 13:33:40,935 - INFO - 127.0.0.1 - - [20/Nov/2025 13:33:40] "GET /login HTTP/1.1" 200 -
+2025-11-20 13:33:41,057 - INFO - 127.0.0.1 - - [20/Nov/2025 13:33:41] "[35m[1mGET /favicon.ico HTTP/1.1[0m" 500 -
+2025-11-20 13:33:44,061 - INFO - 127.0.0.1 - - [20/Nov/2025 13:33:44] "[32mPOST /login HTTP/1.1[0m" 302 -
+2025-11-20 13:33:44,074 - INFO - 127.0.0.1 - - [20/Nov/2025 13:33:44] "GET /dashboard HTTP/1.1" 200 -
+2025-11-20 13:33:44,148 - INFO - 127.0.0.1 - - [20/Nov/2025 13:33:44] "[35m[1mGET /favicon.ico HTTP/1.1[0m" 500 -
+2025-11-20 13:35:46,799 - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2025-11-20 13:35:46,799 - INFO - [33mPress CTRL+C to quit[0m
+2025-11-20 13:35:46,802 - INFO -  * Restarting with stat
+2025-11-20 13:35:48,011 - WARNING -  * Debugger is active!
+2025-11-20 13:35:48,026 - INFO -  * Debugger PIN: 977-082-692
